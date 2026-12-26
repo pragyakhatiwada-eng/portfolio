@@ -1,94 +1,433 @@
-@extends('layouts.app')
 
-@section('content')
-<div class="max-w-6xl mx-auto px-6 py-10">
-    
-    <!-- Title & Explanation -->
-    <div class="text-center max-w-2xl mx-auto mb-10">
-        <h1 class="text-3xl font-extrabold text-rose-950">Book Exchange Hub 🔄</h1>
-        <p class="text-gray-600 text-sm mt-2">
-            Post a book you've finished reading to trade, or request a swap from another community member across Nepal without spending money.
-        </p>
-    </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        
-        <!-- Left Side: Post a Book Form -->
-        <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm">
-            <h2 class="text-lg font-bold text-rose-950 mb-1">List Your Book for Swap</h2>
-            <p class="text-xs text-gray-500 mb-5">Offer a book to receive swap requests.</p>
+    <title>Exchange Books - BookBridge</title>
 
-            <form action="/exchange" method="POST" class="space-y-4">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #fff5f8;
+            color: #4a3540;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 50px auto;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .heading h1 {
+            font-size: 38px;
+            color: #8b4964;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #765b66;
+            font-size: 16px;
+        }
+
+        .exchange-box {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(120, 70, 90, 0.12);
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .exchange-box h2 {
+            text-align: center;
+            color: #9b5270;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #5c3b49;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e5b8c9;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+            background: #fffafa;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #c97897;
+        }
+
+        textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        .exchange-submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e88eae, #d96b91);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(217, 107, 145, 0.25);
+            transition: 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .exchange-submit-btn:hover {
+            background: linear-gradient(135deg, #d96b91, #c95780);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(217, 107, 145, 0.35);
+        }
+
+        .available {
+            margin-top: 60px;
+        }
+
+        .available h2 {
+            text-align: center;
+            color: #8b4964;
+            margin-bottom: 25px;
+        }
+
+        .books {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(120, 70, 90, 0.1);
+        }
+
+        .book-card h3 {
+            color: #8b4964;
+            margin-bottom: 8px;
+        }
+
+        .book-card p {
+            color: #765b66;
+            margin-bottom: 6px;
+        }
+
+        .want-btn {
+            margin-top: 12px;
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #f0b5ca;
+            color: #5c3b49;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .want-btn:hover {
+            background: #df91ae;
+        }
+
+        .success-message {
+            background: #e7f8ec;
+            color: #27643b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #b9e6c5;
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #b83232;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .login-message {
+            background: #fff0f5;
+            color: #8b4964;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .login-message a {
+            color: #c95780;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 70px;
+            background: #f7c9d9;
+            text-align: center;
+            padding: 20px;
+            color: #5c3b49;
+        }
+
+        @media (max-width: 700px) {
+            .exchange-box {
+                padding: 22px;
+            }
+
+            .heading h1 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    @include('partials.navbar')
+
+    <div class="container">
+
+        <div class="heading">
+            <h1>Exchange Your Books 📖</h1>
+            <p>Give your old books a new home and discover something new to read.</p>
+        </div>
+
+        <div class="exchange-box">
+
+            <h2>List a Book for Exchange</h2>
+
+            @if(session('success'))
+                <div class="success-message">
+                    ♻ {{ session('success') }}
+                    <br>
+                    You can check your request status from My Exchanges.
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="error-message">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="error-message">
+                    <strong>Please correct the following:</strong>
+                    <ul style="margin: 8px 0 0 20px;">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @guest
+                <div class="login-message">
+                    Please <a href="{{ route('login') }}">log in</a>
+                    or <a href="{{ route('register') }}">create an account</a>
+                    before submitting an exchange request.
+                </div>
+            @endguest
+
+            <form id="exchangeForm"
+                  action="{{ route('exchange.request') }}"
+                  method="POST">
+
                 @csrf
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Book Title</label>
-                    <input type="text" placeholder="e.g. Palpasa Café" class="w-full p-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-rose-300" required>
+
+                <div class="form-group">
+                    <label>Your Name *</label>
+                    <input type="text" name="name" id="userName"
+                           placeholder="Enter your name"
+                           value="{{ old('name') }}" required>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Author</label>
-                    <input type="text" placeholder="e.g. Narayan Wagle" class="w-full p-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-rose-300" required>
+                <div class="form-group">
+                    <label>Your WhatsApp Number *</label>
+                    <input type="tel" name="phone" id="userPhone"
+                           placeholder="98XXXXXXXX"
+                           value="{{ old('phone') }}" required>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Book Condition</label>
-                    <select class="w-full p-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-rose-300">
-                        <option>Like New</option>
-                        <option>Good Condition</option>
-                        <option>Fair Condition</option>
+                <div class="form-group">
+                    <label>Book Name *</label>
+                    <input type="text" name="book" id="bookName"
+                           placeholder="Enter book name"
+                           value="{{ old('book') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Author *</label>
+                    <input type="text" name="author" id="author"
+                           placeholder="Enter author's name"
+                           value="{{ old('author') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select name="category" id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Nepali Novels & Literature"
+                            {{ old('category') == 'Nepali Novels & Literature' ? 'selected' : '' }}>
+                            Nepali Novels & Literature
+                        </option>
+                        <option value="English Self-Help"
+                            {{ old('category') == 'English Self-Help' ? 'selected' : '' }}>
+                            English Self-Help
+                        </option>
+                        <option value="Hindi Novels"
+                            {{ old('category') == 'Hindi Novels' ? 'selected' : '' }}>
+                            Hindi Novels
+                        </option>
+                        <option value="Other"
+                            {{ old('category') == 'Other' ? 'selected' : '' }}>
+                            Other
+                        </option>
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Book Wanted in Return</label>
-                    <input type="text" placeholder="e.g. Karnali Blues or Open" class="w-full p-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-rose-300">
+                <div class="form-group">
+                    <label>Book Condition *</label>
+                    <select name="condition" id="condition" required>
+                        <option value="">Select Condition</option>
+                        <option value="Like New"
+                            {{ old('condition') == 'Like New' ? 'selected' : '' }}>
+                            Like New
+                        </option>
+                        <option value="Good"
+                            {{ old('condition') == 'Good' ? 'selected' : '' }}>
+                            Good
+                        </option>
+                        <option value="Used"
+                            {{ old('condition') == 'Used' ? 'selected' : '' }}>
+                            Used
+                        </option>
+                    </select>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Contact / Phone Number</label>
-                    <input type="text" placeholder="e.g. 98XXXXXXXX" class="w-full p-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-rose-300" required>
+                <div class="form-group">
+                    <label>What book do you want in exchange? *</label>
+                    <input type="text" name="wanted_book" id="wantedBook"
+                           placeholder="Example: Summer Love"
+                           value="{{ old('wanted_book') }}" required>
                 </div>
 
-                <button type="submit" class="w-full bg-rose-800 text-white font-semibold py-3 rounded-xl hover:bg-rose-900 transition mt-2 shadow-sm text-sm">
-                    Post Book for Swap
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" id="description"
+                              placeholder="Tell something about your book...">{{ old('description') }}</textarea>
+                </div>
+
+                <button type="submit" class="exchange-submit-btn">
+                    ♻ Submit Exchange Request
                 </button>
+
             </form>
         </div>
 
-        <!-- Right Side: Available Swap Listings Feed -->
-        <div class="lg:col-span-2 space-y-4">
-            <h2 class="text-lg font-bold text-rose-950 mb-1">Available Books for Exchange</h2>
-            <p class="text-xs text-gray-500 mb-4">Click "Request Swap" to connect with the owner directly.</p>
+        <div class="available">
 
-            @php
-                $exchangeListings = [
-                    ['title' => 'Karnali Blues', 'author' => 'Buddhisagar', 'owner' => 'Aarav S.', 'wanted' => 'Seto Dharti', 'condition' => 'Like New', 'phone' => '9800000000'],
-                    ['title' => 'Shirishko Phool', 'author' => 'Parijat', 'owner' => 'Srijana K.', 'wanted' => 'Any Fiction', 'condition' => 'Good Condition', 'phone' => '9800000001'],
-                    ['title' => 'Summer Love', 'author' => 'Subin Bhattarai', 'owner' => 'Pooja T.', 'wanted' => 'Saaya', 'condition' => 'Fair Condition', 'phone' => '9800000002'],
-                ];
-            @endphp
+            <h2>Books Available for Exchange</h2>
 
-            @foreach($exchangeListings as $item)
-                <div class="bg-white p-5 rounded-2xl border border-rose-100 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="bg-emerald-100 text-emerald-900 text-[10px] font-bold px-2 py-0.5 rounded-full">Available</span>
-                            <span class="text-xs text-gray-400 font-medium">{{ $item['condition'] }}</span>
-                        </div>
-                        <h3 class="font-bold text-rose-950 text-base">{{ $item['title'] }}</h3>
-                        <p class="text-xs text-gray-500">By {{ $item['author'] }} • Posted by <span class="font-semibold text-gray-700">{{ $item['owner'] }}</span></p>
-                        <p class="text-xs text-rose-900 bg-rose-50 inline-block px-2 py-1 rounded-md mt-1">
-                            🎯 Looking to swap for: <span class="font-semibold">{{ $item['wanted'] }}</span>
-                        </p>
-                    </div>
+            <div class="books">
 
-                    <a href="https://wa.me/977{{ $item['phone'] }}?text=Hi!%20I%20want%20to%20swap%20books%20with%20you%20for%20{{ urlencode($item['title']) }}" target="_blank" class="w-full sm:w-auto text-center bg-rose-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-rose-900 transition shadow-sm whitespace-nowrap">
-                        Request Swap 🤝
-                    </a>
+                <div class="book-card">
+                    <h3>Summer Love</h3>
+                    <p><strong>Author:</strong> Subin Bhattarai</p>
+                    <p><strong>Condition:</strong> Good</p>
+                    <p>Looking for: Saaya</p>
+                    <button type="button" class="want-btn"
+                        onclick="requestExchange('Summer Love', 'Subin Bhattarai', 'Saaya')">
+                        Request Exchange
+                    </button>
                 </div>
-            @endforeach
-        </div>
 
+                <div class="book-card">
+                    <h3>Karnali Blues</h3>
+                    <p><strong>Author:</strong> Buddhisagar</p>
+                    <p><strong>Condition:</strong> Like New</p>
+                    <p>Looking for: Phirphire</p>
+                    <button type="button" class="want-btn"
+                        onclick="requestExchange('Karnali Blues', 'Buddhisagar', 'Phirphire')">
+                        Request Exchange
+                    </button>
+                </div>
+
+                <div class="book-card">
+                    <h3>Atomic Habits</h3>
+                    <p><strong>Author:</strong> James Clear</p>
+                    <p><strong>Condition:</strong> Good</p>
+                    <p>Looking for: Deep Work</p>
+                    <button type="button" class="want-btn"
+                        onclick="requestExchange('Atomic Habits', 'James Clear', 'Deep Work')">
+                        Request Exchange
+                    </button>
+                </div>
+
+                <div class="book-card">
+                    <h3>Godan</h3>
+                    <p><strong>Author:</strong> Munshi Premchand</p>
+                    <p><strong>Condition:</strong> Used</p>
+                    <p>Looking for: Gaban</p>
+                    <button type="button" class="want-btn"
+                        onclick="requestExchange('Godan', 'Munshi Premchand', 'Gaban')">
+                        Request Exchange
+                    </button>
+                </div>
+
+            </div>
+        </div>
     </div>
-</div>
-@endsection
+
+    <footer>
+        © {{ date('Y') }} BookBridge | Connect • Exchange • Read
+    </footer>
+
+    <script>
+        function requestExchange(book, author, wantedBook) {
+
+            document.getElementById('bookName').value = book;
+            document.getElementById('author').value = author;
+            document.getElementById('wantedBook').value = wantedBook;
+
+            document.getElementById('exchangeForm').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+    </script>
+
+</body>
+</html>
