@@ -37,13 +37,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    // My Orders
-Route::get('/my-orders', [App\Http\Controllers\OrderController::class, 'index'])
-    ->name('orders.index');
-
-    Route::patch('/my-orders/{id}/cancel', [App\Http\Controllers\OrderController::class, 'cancel'])
-    ->name('orders.cancel');
-
     // Profile routes
 Route::get('/profile', [ProfileController::class, 'edit'])
     ->name('profile.edit');
